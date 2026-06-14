@@ -5,12 +5,13 @@ import Question from '../models/Question.js';
 import Answer from '../models/Answer.js';
 
 import { users, questions, answers } from './seed-data.js';
+import { connectWithFallback } from '../db/connect.js';
 
 dotenv.config();
 
 async function connectToDatabase() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await connectWithFallback();
     console.log('MongoDB connected for seeding');
   } catch (err) {
     console.error('MongoDB connection error:', err);
