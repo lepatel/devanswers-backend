@@ -3,85 +3,167 @@ import User from "./models/User.js";
 import Question from "./models/Question.js";
 import Answer from "./models/Answer.js";
 import dotenv from "dotenv";
+import { connectWithFallback } from "./db/connect.js";
 
 async function query1() {
-  // Write code for Query 1 here
+  const user = await User.create({
+    name: "Robin",
+    email: "robin@example.com",
+    password: "hashed_password_7",
+    createdAt: new Date("2025-06-25T10:15:00Z"),
+  });
+
+  console.log(user);
 }
 
 async function query2() {
-  // Write code for Query 2 here
+  const user = await User.findOne({ email: "alice@example.com" });
+  console.log(user);
 }
 
 async function query3() {
-  // Write code for Query 3 here
+  const question = await Question.findOne({
+    title: "How can I improve the performance of a react app?",
+  });
+  console.log(question);
 }
 
 async function query4() {
-  // Write code for Query 4 here
+  const questions = await Question.find({ tags: "javascript" });
+  console.log(questions);
 }
 
 async function query5() {
-  // Write code for Query 5 here
+  const questions = await Question.find({
+    createdAt: { $gt: new Date("2023-04-01T00:00:00Z") },
+  });
+  console.log(questions);
 }
 
 async function query6() {
-  // Write code for Query 6 here
+  const questions = await Question.find({ tags: { $in: ["javascript", "react"] } });
+  console.log(questions);
 }
 
 async function query7() {
-  // Write code for Query 7 here
+  const distinctTags = await Question.distinct("tags");
+  console.log(distinctTags);
 }
 
 async function query8() {
-  // Write code for Query 8 here
+  const questions = await Question.find({ views: { $gte: 50 } });
+  console.log(questions);
 }
 
 async function query9() {
-  // Write code for Query 9 here
+  const answers = await Answer.find({ voteCount: 0 });
+  console.log(answers);
 }
 
 async function query10() {
-  // Write code for Query 10 here
+  const answers = await Answer.find({ voteCount: { $gt: 0 } });
+  console.log(answers);
 }
 
 async function query11() {
-  // Write code for Query 11 here
+  const users = await User.find({
+    createdAt: {
+      $gte: new Date("2023-01-01T00:00:00Z"),
+      $lt: new Date("2023-05-01T00:00:00Z"),
+    },
+  });
+  console.log(users);
 }
 
 async function query12() {
-  // Write code for Query 12 here
+  const question = await Question.findOne({
+    title: "How do I set up routing with react router v6?",
+  }).select("_id");
+
+  if (!question) {
+    console.log([]);
+    return;
+  }
+
+  const answers = await Answer.find({ questionId: question._id }).select(
+    "answerText author -_id",
+  );
+  console.log(answers);
 }
 
 async function query13() {
-  // Write code for Query 13 here
+  const userIdsWithAnswers = await Answer.distinct("author");
+  const users = await User.find({ _id: { $nin: userIdsWithAnswers } });
+  console.log(users);
 }
 
 async function query14() {
-  // Write code for Query 14 here
+  const topQuestions = await Question.find().sort({ voteCount: -1 }).limit(2);
+  console.log(topQuestions);
 }
 
 async function query15() {
-  // Write code for Query 15 here
+  const userAnswerCounts = await Answer.aggregate([
+    {
+      $group: {
+        _id: "$author",
+        answerCount: { $sum: 1 },
+      },
+    },
+  ]);
+  console.log(userAnswerCounts);
 }
 
 async function query16() {
-  // Write code for Query 16 here
+  const topUsers = await Answer.aggregate([
+    {
+      $group: {
+        _id: "$author",
+        answerCount: { $sum: 1 },
+      },
+    },
+    { $sort: { answerCount: -1 } },
+    { $limit: 2 },
+  ]);
+  console.log(topUsers);
 }
 
 async function query17() {
-  // Write code for Query 17 here
+  const updatedQuestion = await Question.findOneAndUpdate(
+    {
+      title:
+        "Why is my async function returning a promise instead of the actual value?",
+    },
+    { tags: ["javascript", "async"] },
+    { new: true },
+  );
+  console.log(updatedQuestion);
 }
 
 async function query18() {
-  // Write code for Query 18 here
+  const updatedUser = await User.findOneAndUpdate(
+    { email: "alice@example.com" },
+    { name: "Alice Smith" },
+    { new: true },
+  );
+  console.log(updatedUser);
 }
 
 async function query19() {
-  // Write code for Query 19 here
+  const deletedUser = await User.findOneAndDelete({ email: "jhonny@example.com" });
+  console.log(deletedUser);
 }
 
 async function query20() {
-  // Write code for Query 20 here
+  const user = await User.findOne({ email: "alice@example.com" }).select("_id");
+
+  if (!user) {
+    console.log({ deletedCount: 0 });
+    return;
+  }
+
+  const result = await Answer.deleteMany({ author: user._id });
+  console.log(result);
 }
 
 async function runQueries() {
@@ -123,7 +205,7 @@ async function runQueries() {
   await query12();
   printHeader(13, "Find all users who have not posted any answers");
   await query13();
-  printHeader(14, "Find the top two most upvoted questions");
+  printHeader(14, "Find the top two questions with the highest voteCount");
   await query14();
   printHeader(
     15,
@@ -160,8 +242,8 @@ const printHeader = (num, title) => {
 async function main() {
   try {
     dotenv.config();
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log("Connected successfully to database");
+    const { connectedWith } = await connectWithFallback();
+    console.log(`Connected successfully to database using ${connectedWith}`);
     await runQueries();
   } catch (error) {
     console.error("Failed to connect to database:", error);
