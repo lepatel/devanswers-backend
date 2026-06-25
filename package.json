@@ -1,17 +1,32 @@
 {
   "name": "devanswers-backend",
   "version": "1.0.0",
-  "description": "The goal of this project is to implement a backend for a Q&A platform using MongoDB and Mongoose.",
-  "type": "module",
+  "main": "main.js",
   "scripts": {
-    "queries": "node queries.js",
-    "populate": "node scripts/populate_db.js"
+    "test": "vitest run",
+    "populate": "node src/scripts/populate-db.js",
+    "start": "node main.js",
+    "dev": "nodemon main.js"
   },
+  "type": "module",
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "description": "",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
     "dotenv": "^16.5.0",
-    "mongoose": "^8.14.2"
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.3.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.14.3"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.0.1",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.1.1",
+    "vitest": "^3.2.3"
   }
 }
